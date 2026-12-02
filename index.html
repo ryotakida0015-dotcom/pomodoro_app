@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>集中ポモドーロ - Focus Sound</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="集中タイマー" />
+  <meta name="theme-color" content="#151619" />
+  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <style>
+    :root {
+      --bg: #151619;
+      --card: #1f2125;
+      --card-sub: #18191c;
+      --border: #2e3138;
+      --text: #f0f1f5;
+      --muted: #8e929c;
+      --accent: #d89e64;
+      --accent-dark: #b87e45;
+      --accent-soft: rgba(216, 158, 100, 0.16);
+      --break: #5fb39c;
+      --break-soft: rgba(95, 179, 156, 0.16);
+      --danger: #e06c6c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 36px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(216, 158, 100, 0.6);
+    }
+
+    h1 {
+      font-size: 17px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .today-badge {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(216, 158, 100, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* タブナビ */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* モード切替 */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .custom-row {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .custom-row.visible {
+      display: grid;
+    }
+
+    .custom-field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .custom-field input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* メインタイマー表示 */
+    .timer-box {
+      text-align: center;
+      padding: 10px 0 6px;
+    }
+
+    .phase-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .phase-pill.break {
+      background: var(--break-soft);
+      color: var(--break);
+    }
+
+    .timer-digits {
+      font-size: 64px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      margin: 4px 0 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--card-sub);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s linear, background 0.3s;
+    }
+
+    .progress-bar.break {
+      background: var(--break);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #16120c;
+      border: none;
+      border-radius: 13px;
+      padding: 14px 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-main.break-theme {
+      background: linear-gradient(135deg, #6dc4ac, #4a9c86);
+    }
+
+    .btn-sub {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 14px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-wide-ghost {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* タスク＆カテゴリ */
+    .task-input {
+      width: 100%;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .task-input:focus {
+      border-color: var(--accent);
+    }
+
+    .cat-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-chip {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cat-add {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* サウンド設定 */
+    .row { margin-bottom: 13px; }
+    .row:last-child { margin-bottom: 0; }
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+    .val {
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .seg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .toggle-pill {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-pill.on {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 履歴・分析タブ */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-bar-row {
+      margin-bottom: 10px;
+    }
+    .cat-bar-row:last-child { margin-bottom: 0; }
+
+    .cat-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+
+    .cat-bar-bg {
+      height: 7px;
+      background: var(--card-sub);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .log-item:last-child { border-bottom: none; }
+
+    .log-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .log-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .log-min {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: #636773;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* 巨大タイマー（フルスクリーン集中画面） */
+    #focusOverlay {
+      position: fixed;
+      inset: 0;
+      background: #0e0f12;
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 26px);
+      text-align: center;
+    }
+
+    #focusOverlay.visible {
+      display: flex;
+    }
+
+    .huge-digits {
+      font-size: clamp(74px, 21vw, 168px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .huge-task {
+      font-size: 16px;
+      color: var(--muted);
+      margin-top: 12px;
+      max-width: 85vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wake-info {
+      font-size: 11px;
+      color: #5e626e;
+      margin-top: 8px;
+    }
+
+    .overlay-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .overlay-actions button {
+      flex: 1;
+    }
+
+    @media (orientation: landscape) {
+      #focusOverlay {
+        padding-top: 14px;
+        padding-bottom: 16px;
+      }
+      .huge-digits {
+        font-size: clamp(86px, 24vh, 175px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <h1>集中ポモドーロ</h1>
+      </div>
+      <div class="today-badge" id="headerSummary">今日 0分 / 0セット</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="timerView">タイマー</button>
+      <button class="tab-btn" data-tab="statsView">記録・分析</button>
+    </div>
+
+    <!-- ===== タブ1：タイマー ===== -->
+    <div id="timerView" class="view active">
+      <section class="card">
+        <div class="mode-grid" id="modeGrid">
+          <button class="chip-btn active" data-mode="25_5">25 / 5分</button>
+          <button class="chip-btn" data-mode="50_10">50 / 10分</button>
+          <button class="chip-btn" data-mode="custom">カスタム</button>
+          <button class="chip-btn" data-mode="stopwatch">カウントUP</button>
+        </div>
+
+        <div class="custom-row" id="customRow">
+          <div class="custom-field">
+            <label>作業（分）</label>
+            <input type="number" id="customWork" min="1" max="180" value="35" />
+          </div>
+          <div class="custom-field">
+            <label>休憩（分）</label>
+            <input type="number" id="customBreak" min="1" max="60" value="7" />
+          </div>
+        </div>
+
+        <div class="timer-box">
+          <div class="phase-pill" id="phasePill">集中フェーズ</div>
+          <div class="timer-digits" id="timerDigits">25:00</div>
+          <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+
+          <div class="controls">
+            <button class="btn-main" id="startPauseBtn">スタート</button>
+            <button class="btn-sub" id="finishNowBtn">完了記録</button>
+            <button class="btn-sub" id="resetBtn">リセット</button>
+          </div>
+
+          <button class="btn-wide-ghost" id="openHugeBtn">⛶ 巨大タイマー＆画面スリープ防止で表示</button>
+        </div>
+      </section>
+
+      <!-- タスク＆カテゴリ -->
+      <section class="card">
+        <div class="card-head">
+          <span>今やるタスク・カテゴリ</span>
+        </div>
+        <input type="text" class="task-input" id="taskInput" placeholder="例：資料作成、英単語、設計レビュー..." />
+        <div class="cat-wrap" id="catWrap"></div>
+      </section>
+
+      <!-- サウンド設定 -->
+      <section class="card">
+        <div class="card-head">
+          <span>集中サウンド（自動切替）</span>
+          <button class="toggle-pill on" id="soundToggleBtn">サウンド ON</button>
+        </div>
+
+        <div class="row">
+          <div class="row-head">
+            <span>音量</span>
+            <span class="val" id="volVal">55%</span>
+          </div>
+          <input type="range" id="volSlider" min="5" max="100" value="55" />
+        </div>
+
+        <div class="row">
+          <div class="row-head"><span>作業中の環境音</span></div>
+          <div class="seg-4" data-setting="noiseType">
+            <button class="chip-btn active" data-val="rain">雨音風</button>
+            <button class="chip-btn" data-val="pink">ピンク</button>
+            <button class="chip-btn" data-val="brown">ブラウン</button>
+            <button class="chip-btn" data-val="none">なし</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-head"><span>作業中の集中ビート</span></div>
+          <div class="seg-3" data-setting="beatMode">
+            <button class="chip-btn active" data-val="16">ベータ 16Hz</button>
+            <button class="chip-btn" data-val="40">ガンマ 40Hz</button>
+            <button class="chip-btn" data-val="0">なし</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-head"><span>休憩中のサウンド</span></div>
+          <div class="seg-2" data-setting="breakSound">
+            <button class="chip-btn active" data-val="rain">静かな雨音のみ</button>
+            <button class="chip-btn" data-val="mute">無音にする</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-head"><span>休憩終了後の進行</span></div>
+          <div class="seg-2" data-setting="autoNext">
+            <button class="chip-btn active" data-val="manual">チャイム後 手動開始</button>
+            <button class="chip-btn" data-val="auto">自動で次の作業へ</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== タブ2：記録・分析 ===== -->
+    <div id="statsView" class="view">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">今日の集中時間</div>
+          <div class="stat-num" id="statTodayMin">0分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">累計の集中時間</div>
+          <div class="stat-num" id="statTotalMin">0時間</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head"><span>カテゴリ別 累積時間</span></div>
+        <div id="catStatsList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span>直近の集中ログ</span>
+          <span id="logCountLabel">0件</span>
+        </div>
+        <div id="logList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span>データ書き出し</span></div>
+        <div class="export-grid">
+          <button class="btn-sub" id="copyCsvBtn">📋 CSVをコピー</button>
+          <button class="btn-sub" id="downloadJsonBtn">💾 JSON保存</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 巨大タイマーオーバーレイ -->
+  <div id="focusOverlay">
+    <div>
+      <div class="phase-pill" id="hugePhasePill">集中フェーズ</div>
+      <div class="wake-info" id="hugeWakeInfo">画面スリープ防止: 確認中</div>
+    </div>
+
+    <div>
+      <div class="huge-digits" id="hugeDigits">25:00</div>
+      <div class="huge-task" id="hugeTaskLabel">タスク未設定</div>
+    </div>
+
+    <div class="overlay-actions">
+      <button class="btn-main" id="hugeStartPauseBtn">スタート</button>
+      <button class="btn-sub" id="hugeSoundBtn">音: ON</button>
+      <button class="btn-sub" id="closeHugeBtn">戻る</button>
+    </div>
+  </div>
+
+  <script>
+    // ========= 1. ホーム画面アイコン生成（アンバー×チャコール） =========
+    (function makeIcon() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#1b1c20';
+        ctx.fillRect(0, 0, 180, 180);
+
+        ctx.strokeStyle = '#2e3138';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.arc(90, 90, 56, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d89e64';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(90, 90, 56, -Math.PI / 2, Math.PI * 1.1);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d89e64';
+        ctx.beginPath();
+        ctx.arc(90, 90, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        document.getElementById('appleIcon').href = c.toDataURL('image/png');
+      } catch (_) {}
+    })();
+
+    // ========= 2. データ永続化 =========
+    const STORAGE_KEY = 'focusPomoData_v1';
+    const defaultData = {
+      settings: {
+        mode: '25_5',
+        customWork: 35,
+        customBreak: 7,
+        soundEnabled: true,
+        volume: 55,
+        noiseType: 'rain',
+        beatMode: '16',
+        breakSound: 'rain',
+        autoNext: 'manual'
+      },
+      categories: ['仕事', '勉強', '開発', '読書'],
+      selectedCategory: '仕事',
+      currentTask: '',
+      logs: [] // { id, dateStr, timestamp, category, task, minutes }
+    };
+
+    let store = JSON.parse(JSON.stringify(defaultData));
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (raw) {
+        store.settings = { ...store.settings, ...(raw.settings || {}) };
+        if (Array.isArray(raw.categories) && raw.categories.length) store.categories = raw.categories;
+        if (raw.selectedCategory) store.selectedCategory = raw.selectedCategory;
+        if (typeof raw.currentTask === 'string') store.currentTask = raw.currentTask;
+        if (Array.isArray(raw.logs)) store.logs = raw.logs;
+      }
+    } catch (_) {}
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (_) {}
+    }
+
+    function todayKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // ========= 3. Web Audio API 集中サウンドエンジン =========
+    class FocusAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.running = false;
+        this.nodes = {};
+        this.currentNoise = null;
+      }
+
+      async ensureCtx() {
+        try {
+          if ('audioSession' in navigator) {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (_) {}
+
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') {
+          await this.ctx.resume();
+        }
+      }
+
+      createNoiseBuffer(type) {
+        const sr = this.ctx.sampleRate;
+        const len = sr * 4;
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const out = buf.getChannelData(0);
+
+        if (type === 'brown') {
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            out[i] = (last + 0.02 * w) / 1.02;
+            last = out[i];
+            out[i] *= 3.0;
+          }
+        } else {
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + w * 0.0555179;
+            b1 = 0.99332 * b1 + w * 0.0750759;
+            b2 = 0.96900 * b2 + w * 0.1538520;
+            b3 = 0.86650 * b3 + w * 0.3104856;
+            b4 = 0.55000 * b4 + w * 0.5329522;
+            b5 = -0.7616 * b5 - w * 0.0168980;
+            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.055;
+            b6 = w * 0.115926;
+          }
+        }
+        return buf;
+      }
+
+      async applyState({ active, isBreak }) {
+        await this.ensureCtx();
+        const s = store.settings;
+
+        if (!active || !s.soundEnabled) {
+          this.setSilent();
+          return;
+        }
+
+        const wantNoise = isBreak
+          ? (s.breakSound === 'rain' ? 'rain' : 'none')
+          : s.noiseType;
+        const beatHz = isBreak ? 0 : Number(s.beatMode);
+        const baseVol = Math.pow(s.volume / 100, 1.3) * (isBreak ? 0.45 : 0.95);
+
+        if (!this.running || this.currentNoise !== wantNoise) {
+          this.buildGraph(wantNoise);
+        }
+
+        const now = this.ctx.currentTime;
+        const n = this.nodes;
+
+        // 全体音量
+        const targetMaster = wantNoise === 'none' && beatHz === 0 ? 0.00001 : Math.max(0.00001, baseVol);
+        n.masterGain.gain.cancelScheduledValues(now);
+        n.masterGain.gain.setTargetAtTime(targetMaster, now, 0.25);
+
+        // ビート周波数と音量
+        if (beatHz > 0) {
+          const baseFreq = 200;
+          n.osc1.frequency.setTargetAtTime(baseFreq, now, 0.2);
+          n.osc2.frequency.setTargetAtTime(baseFreq + beatHz, now, 0.2);
+          n.beatGain.gain.setTargetAtTime(0.32, now, 0.25);
+        } else {
+          n.beatGain.gain.setTargetAtTime(0.00001, now, 0.2);
+        }
+
+        // 環境音音量
+        if (n.noiseGain) {
+          n.noiseGain.gain.setTargetAtTime(wantNoise === 'none' ? 0 : 0.75, now, 0.25);
+        }
+      }
+
+      buildGraph(noiseType) {
+        this.stopGraph();
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-16, now);
+        comp.ratio.setValueAtTime(3.5, now);
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.00001, now);
+        masterGain.connect(comp).connect(ctx.destination);
+
+        // モノラルビート
+        const beatGain = ctx.createGain();
+        beatGain.gain.setValueAtTime(0.00001, now);
+        beatGain.connect(masterGain);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(200, now);
+        osc2.frequency.setValueAtTime(216, now);
+
+        const g1 = ctx.createGain();
+        const g2 = ctx.createGain();
+        g1.gain.setValueAtTime(0.45, now);
+        g2.gain.setValueAtTime(0.45, now);
+        osc1.connect(g1).connect(beatGain);
+        osc2.connect(g2).connect(beatGain);
+        osc1.start(now);
+        osc2.start(now);
+
+        let noiseSrc = null;
+        let noiseGain = null;
+        let rainLfo = null;
+
+        if (noiseType !== 'none') {
+          noiseSrc = ctx.createBufferSource();
+          noiseSrc.buffer = this.createNoiseBuffer(noiseType);
+          noiseSrc.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(
+            noiseType === 'rain' ? 1450 : noiseType === 'brown' ? 520 : 2700,
+            now
+          );
+
+          if (noiseType === 'rain') {
+            rainLfo = ctx.createOscillator();
+            const lfoG = ctx.createGain();
+            rainLfo.frequency.setValueAtTime(0.14, now);
+            lfoG.gain.setValueAtTime(360, now);
+            rainLfo.connect(lfoG).connect(filter.frequency);
+            rainLfo.start(now);
+          }
+
+          noiseGain = ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.75, now);
+          noiseSrc.connect(filter).connect(noiseGain).connect(masterGain);
+          noiseSrc.start(now);
+        }
+
+        this.nodes = { masterGain, beatGain, osc1, osc2, noiseSrc, noiseGain, rainLfo };
+        this.currentNoise = noiseType;
+        this.running = true;
+      }
+
+      setSilent() {
+        if (!this.running || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.nodes.masterGain.gain.cancelScheduledValues(now);
+        this.nodes.masterGain.gain.setTargetAtTime(0.00001, now, 0.15);
+      }
+
+      stopGraph() {
+        if (!this.running) return;
+        const n = this.nodes;
+        ['osc1', 'osc2', 'noiseSrc', 'rainLfo'].forEach(k => {
+          try { if (n[k]) n[k].stop(); } catch (_) {}
+        });
+        this.nodes = {};
+        this.running = false;
+      }
+
+      async playChime(type = 'workEnd') {
+        await this.ensureCtx();
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        const notes = type === 'workEnd'
+          ? [523.25, 659.25, 783.99, 1046.5] // 達成感ある上昇和音
+          : [659.25, 880.0];                  // 再開を促す軽やかな2音
+
+        notes.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          const t0 = now + i * 0.16;
+          osc.frequency.setValueAtTime(f, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.24, t0 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.5);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 1.6);
+        });
+      }
+    }
+
+    const audio = new FocusAudioEngine();
+
+    // ========= 4. タイマー状態管理（実時刻ベースでズレ防止） =========
+    const timer = {
+      phase: 'work',     // 'work' | 'break'
+      status: 'idle',    // 'idle' | 'running' | 'paused'
+      startMs: 0,
+      accumulatedMs: 0,
+      interval: null
+    };
+
+    function getDurations() {
+      const m = store.settings.mode;
+      if (m === '25_5') return { workMin: 25, breakMin: 5 };
+      if (m === '50_10') return { workMin: 50, breakMin: 10 };
+      if (m === 'custom') {
+        return {
+          workMin: Math.max(1, Number(store.settings.customWork) || 25),
+          breakMin: Math.max(1, Number(store.settings.customBreak) || 5)
+        };
+      }
+      return { workMin: 0, breakMin: 5 }; // stopwatch
+    }
+
+    function getCurrentElapsedMs() {
+      if (timer.status === 'running') {
+        return timer.accumulatedMs + (Date.now() - timer.startMs);
+      }
+      return timer.accumulatedMs;
+    }
+
+    function formatMMSS(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) {
+        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function addLog(minutes) {
+      if (minutes < 1) return;
+      store.logs.unshift({
+        id: Date.now(),
+        dateStr: todayKey(),
+        timestamp: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+        category: store.selectedCategory,
+        task: store.currentTask.trim() || '集中作業',
+        minutes: Math.round(minutes)
+      });
+      saveStore();
+      renderStats();
+    }
+
+    function syncAudio() {
+      audio.applyState({
+        active: timer.status === 'running',
+        isBreak: timer.phase === 'break'
+      });
+    }
+
+    function updateTimerUI() {
+      const isStopwatch = store.settings.mode === 'stopwatch';
+      const { workMin, breakMin } = getDurations();
+      const elapsed = getCurrentElapsedMs();
+
+      let displayStr = '25:00';
+      let progressPct = 0;
+
+      if (isStopwatch && timer.phase === 'work') {
+        const sec = Math.floor(elapsed / 1000);
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        displayStr = h > 0
+          ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+          : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        progressPct = ((sec % 3600) / 3600) * 100;
+      } else {
+        const targetMs = (timer.phase === 'work' ? workMin : breakMin) * 60000;
+        const rem = Math.max(0, targetMs - elapsed);
+        displayStr = formatMMSS(rem);
+        progressPct = targetMs > 0 ? Math.min(100, (elapsed / targetMs) * 100) : 0;
+      }
+
+      document.getElementById('timerDigits').textContent = displayStr;
+      document.getElementById('hugeDigits').textContent = displayStr;
+
+      const isBreak = timer.phase === 'break';
+      const phaseText = isBreak
+        ? '休憩フェーズ'
+        : (isStopwatch ? 'カウントアップ集中' : '集中フェーズ');
+
+      const pill = document.getElementById('phasePill');
+      const hugePill = document.getElementById('hugePhasePill');
+      pill.textContent = phaseText;
+      hugePill.textContent = phaseText;
+      pill.classList.toggle('break', isBreak);
+      hugePill.classList.toggle('break', isBreak);
+
+      const bar = document.getElementById('progressBar');
+      bar.style.width = `${progressPct}%`;
+      bar.classList.toggle('break', isBreak);
+
+      const btnLabel = timer.status === 'running' ? '一時停止' : 'スタート';
+      const mainBtn = document.getElementById('startPauseBtn');
+      const hugeBtn = document.getElementById('hugeStartPauseBtn');
+      mainBtn.textContent = btnLabel;
+      hugeBtn.textContent = btnLabel;
+      mainBtn.classList.toggle('break-theme', isBreak);
+      hugeBtn.classList.toggle('break-theme', isBreak);
+
+      document.getElementById('hugeTaskLabel').textContent =
+        `[${store.selectedCategory}] ${store.currentTask.trim() || '集中作業'}`;
+    }
+
+    function onPhaseComplete() {
+      const { workMin, breakMin } = getDurations();
+
+      if (timer.phase === 'work') {
+        addLog(workMin);
+        audio.playChime('workEnd');
+        timer.phase = 'break';
+        timer.accumulatedMs = 0;
+        timer.startMs = Date.now();
+        timer.status = 'running';
+        syncAudio();
+      } else {
+        audio.playChime('breakEnd');
+        timer.phase = 'work';
+        timer.accumulatedMs = 0;
+        if (store.settings.autoNext === 'auto') {
+          timer.startMs = Date.now();
+          timer.status = 'running';
+        } else {
+          timer.status = 'paused';
+        }
+        syncAudio();
+      }
+      updateTimerUI();
+    }
+
+    function tick() {
+      if (timer.status !== 'running') return;
+      if (store.settings.mode !== 'stopwatch' || timer.phase === 'break') {
+        const { workMin, breakMin } = getDurations();
+        const targetMs = (timer.phase === 'work' ? workMin : breakMin) * 60000;
+        if (getCurrentElapsedMs() >= targetMs) {
+          onPhaseComplete();
+          return;
+        }
+      }
+      updateTimerUI();
+    }
+
+    function toggleStartPause() {
+      if (timer.status === 'running') {
+        timer.accumulatedMs += Date.now() - timer.startMs;
+        timer.status = 'paused';
+      } else {
+        timer.startMs = Date.now();
+        timer.status = 'running';
+      }
+      syncAudio();
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      timer.status = 'idle';
+      timer.phase = 'work';
+      timer.accumulatedMs = 0;
+      syncAudio();
+      updateTimerUI();
+    }
+
+    function finishCurrentNow() {
+      const elapsedMin = Math.floor(getCurrentElapsedMs() / 60000);
+      if (timer.phase === 'work') {
+        if (elapsedMin >= 1) {
+          addLog(elapsedMin);
+          audio.playChime('workEnd');
+        } else {
+          alert('1分以上経過すると履歴に記録できます。');
+          return;
+        }
+      }
+      resetTimer();
+    }
+
+    timer.interval = setInterval(tick, 250);
+
+    // ========= 5. Wake Lock（画面スリープ防止） =========
+    let wakeLock = null;
+    async function requestWakeLock() {
+      const info = document.getElementById('hugeWakeInfo');
+      if (!('wakeLock' in navigator)) {
+        info.textContent = '画面スリープ防止: 非対応ブラウザ';
+        return;
+      }
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        info.textContent = '画面スリープ防止: 有効';
+      } catch (_) {
+        info.textContent = '画面スリープ防止: 取得不可（省電力モード確認）';
+      }
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+        if (document.getElementById('focusOverlay').classList.contains('visible')) {
+          requestWakeLock();
+        }
+      }
+    });
+
+    // ========= 6. UIイベント紐付け =========
+    // タブ切替
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'statsView') renderStats();
+      };
+    });
+
+    // タイマーモード
+    const modeGrid = document.getElementById('modeGrid');
+    const customRow = document.getElementById('customRow');
+    const customWorkInput = document.getElementById('customWork');
+    const customBreakInput = document.getElementById('customBreak');
+
+    function syncModeUI() {
+      modeGrid.querySelectorAll('.chip-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === store.settings.mode);
+      });
+      customRow.classList.toggle('visible', store.settings.mode === 'custom');
+    }
+
+    modeGrid.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.onclick = () => {
+        store.settings.mode = btn.dataset.mode;
+        saveStore();
+        syncModeUI();
+        resetTimer();
+      };
+    });
+
+    customWorkInput.value = store.settings.customWork;
+    customBreakInput.value = store.settings.customBreak;
+
+    [customWorkInput, customBreakInput].forEach(inp => {
+      inp.onchange = () => {
+        store.settings.customWork = Math.max(1, Number(customWorkInput.value) || 25);
+        store.settings.customBreak = Math.max(1, Number(customBreakInput.value) || 5);
+        saveStore();
+        if (timer.status === 'idle') updateTimerUI();
+      };
+    });
+
+    // ボタン
+    document.getElementById('startPauseBtn').onclick = toggleStartPause;
+    document.getElementById('hugeStartPauseBtn').onclick = toggleStartPause;
+    document.getElementById('resetBtn').onclick = resetTimer;
+    document.getElementById('finishNowBtn').onclick = finishCurrentNow;
+
+    document.getElementById('openHugeBtn').onclick = () => {
+      document.getElementById('focusOverlay').classList.add('visible');
+      requestWakeLock();
+      updateTimerUI();
+    };
+
+    document.getElementById('closeHugeBtn').onclick = () => {
+      document.getElementById('focusOverlay').classList.remove('visible');
+      releaseWakeLock();
+    };
+
+    // タスク＆カテゴリ
+    const taskInput = document.getElementById('taskInput');
+    taskInput.value = store.currentTask;
+    taskInput.oninput = () => {
+      store.currentTask = taskInput.value;
+      saveStore();
+    };
+
+    function renderCategories() {
+      const wrap = document.getElementById('catWrap');
+      wrap.innerHTML = '';
+      store.categories.forEach(cat => {
+        const b = document.createElement('button');
+        b.className = 'cat-chip' + (store.selectedCategory === cat ? ' active' : '');
+        b.textContent = cat;
+        b.onclick = () => {
+          store.selectedCategory = cat;
+          saveStore();
+          renderCategories();
+        };
+        wrap.appendChild(b);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'cat-add';
+      addBtn.textContent = '＋ 追加';
+      addBtn.onclick = () => {
+        const name = prompt('新しいカテゴリ名を入力してください');
+        if (name && name.trim()) {
+          const clean = name.trim().slice(0, 12);
+          if (!store.categories.includes(clean)) {
+            store.categories.push(clean);
+          }
+          store.selectedCategory = clean;
+          saveStore();
+          renderCategories();
+        }
+      };
+      wrap.appendChild(addBtn);
+    }
+
+    // サウンド設定UI
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const hugeSoundBtn = document.getElementById('hugeSoundBtn');
+    const volSlider = document.getElementById('volSlider');
+    const volVal = document.getElementById('volVal');
+
+    function syncSoundUI() {
+      const on = store.settings.soundEnabled;
+      soundToggleBtn.textContent = on ? 'サウンド ON' : 'サウンド OFF';
+      soundToggleBtn.classList.toggle('on', on);
+      hugeSoundBtn.textContent = on ? '音: ON' : '音: OFF';
+
+      volSlider.value = store.settings.volume;
+      volVal.textContent = `${store.settings.volume}%`;
+
+      document.querySelectorAll('[data-setting]').forEach(group => {
+        const key = group.dataset.setting;
+        group.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.classList.toggle('active', String(store.settings[key]) === String(btn.dataset.val));
+        });
+      });
+    }
+
+    function toggleSound() {
+      store.settings.soundEnabled = !store.settings.soundEnabled;
+      saveStore();
+      syncSoundUI();
+      syncAudio();
+    }
+
+    soundToggleBtn.onclick = toggleSound;
+    hugeSoundBtn.onclick = toggleSound;
+
+    volSlider.oninput = () => {
+      store.settings.volume = Number(volSlider.value);
+      volVal.textContent = `${store.settings.volume}%`;
+      saveStore();
+      syncAudio();
+    };
+
+    document.querySelectorAll('[data-setting]').forEach(group => {
+      const key = group.dataset.setting;
+      group.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.onclick = () => {
+          store.settings[key] = btn.dataset.val;
+          saveStore();
+          syncSoundUI();
+          syncAudio();
+        };
+      });
+    });
+
+    // ========= 7. 記録・分析レンダリング =========
+    function renderStats() {
+      const today = todayKey();
+      const todayLogs = store.logs.filter(l => l.dateStr === today);
+      const todayMin = todayLogs.reduce((a, b) => a + b.minutes, 0);
+      const totalMin = store.logs.reduce((a, b) => a + b.minutes, 0);
+
+      document.getElementById('headerSummary').textContent = `今日 ${todayMin}分 / ${todayLogs.length}セット`;
+      document.getElementById('statTodayMin').textContent = `${todayMin}分`;
+      document.getElementById('statTotalMin').textContent =
+        totalMin >= 60 ? `${(totalMin / 60).toFixed(1)}時間` : `${totalMin}分`;
+
+      // カテゴリ別集計
+      const catMap = {};
+      store.categories.forEach(c => { catMap[c] = 0; });
+      store.logs.forEach(l => {
+        catMap[l.category] = (catMap[l.category] || 0) + l.minutes;
+      });
+      const maxCatMin = Math.max(1, ...Object.values(catMap));
+
+      const catList = document.getElementById('catStatsList');
+      catList.innerHTML = '';
+      Object.entries(catMap).forEach(([cat, min]) => {
+        const row = document.createElement('div');
+        row.className = 'cat-bar-row';
+        row.innerHTML = `
+          <div class="cat-bar-top">
+            <span>${cat}</span>
+            <span style="color:var(--accent);font-weight:700;">${min}分</span>
+          </div>
+          <div class="cat-bar-bg">
+            <div class="cat-bar-fill" style="width:${(min / maxCatMin) * 100}%"></div>
+          </div>
+        `;
+        catList.appendChild(row);
+      });
+
+      // ログ一覧
+      const logList = document.getElementById('logList');
+      document.getElementById('logCountLabel').textContent = `${store.logs.length}件`;
+      logList.innerHTML = '';
+
+      if (store.logs.length === 0) {
+        logList.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0;">まだ記録がありません</div>';
+        return;
+      }
+
+      store.logs.slice(0, 30).forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <div class="log-title">${escapeHtml(item.task)}</div>
+            <div class="log-meta">${item.dateStr} ${item.timestamp} ・ ${escapeHtml(item.category)}</div>
+          </div>
+          <div class="log-min">${item.minutes}分</div>
+          <button class="del-btn" title="削除">×</button>
+        `;
+        div.querySelector('.del-btn').onclick = () => {
+          store.logs = store.logs.filter(x => x.id !== item.id);
+          saveStore();
+          renderStats();
+        };
+        logList.appendChild(div);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // エクスポート機能
+    document.getElementById('copyCsvBtn').onclick = async () => {
+      const header = '日付,時刻,カテゴリ,タスク,分数';
+      const rows = store.logs.map(l => `${l.dateStr},${l.timestamp},"${l.category}","${l.task.replace(/"/g, '""')}",${l.minutes}`);
+      const csv = [header, ...rows].join('\n');
+      try {
+        await navigator.clipboard.writeText(csv);
+        alert('CSVデータをクリップボードにコピーしました！');
+      } catch (_) {
+        prompt('以下をコピーしてください', csv);
+      }
+    };
+
+    document.getElementById('downloadJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `focus-pomodoro-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    // 初期描画
+    syncModeUI();
+    renderCategories();
+    syncSoundUI();
+    updateTimerUI();
+    renderStats();
+  </script>
+</body>
+</html>
