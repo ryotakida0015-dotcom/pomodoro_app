@@ -2,15 +2,16 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Flow Studio v4 - 集中ポモドーロ</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Flow Studio" />
-  <meta name="theme-color" content="#151619" />
+  <meta name="theme-color" content="#0a0b0e" />
   <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link id="pwaManifest" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -19,12 +20,12 @@
       theme: {
         extend: {
           colors: {
-            base: '#151619',
-            card: '#1f2125',
-            surface: '#26292f',
-            line: '#2e3138',
-            ink: '#f0f1f5',
-            muted: '#8e929c',
+            base: '#0a0b0e',
+            card: '#13151a',
+            surface: '#1b1e25',
+            line: '#282c36',
+            ink: '#f5f5f7',
+            muted: '#a3a8b5',
             amber: '#d89e64',
             gold: '#f0c06c',
             sage: '#5fb39c',
@@ -39,13 +40,16 @@
   </script>
   <style>
     :root {
-      --bg-base: #151619;
-      --bg-card: rgba(31, 33, 37, 0.88);
-      --border-subtle: rgba(255, 255, 255, 0.08);
+      --bg-base: #0a0b0e;
+      --bg-card: rgba(19, 21, 26, 0.92);
+      --bg-surface: #1b1e25;
+      --border-subtle: rgba(255, 255, 255, 0.085);
+      --ink: #f5f5f7;
+      --muted: #a3a8b5;
       --amber: #d89e64;
       --gold: #f0c06c;
       --sage: #5fb39c;
-      --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+      --spring: cubic-bezier(0.34, 1.35, 0.64, 1);
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -54,14 +58,18 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       background-color: var(--bg-base);
-      color: #f0f1f5;
+      color: var(--ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
       min-height: 100dvh;
-      overscroll-behavior: none;
+      overscroll-behavior-y: contain;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
@@ -179,8 +187,8 @@
       grid-template-columns: repeat(3, 1fr);
       padding: 4px;
       border-radius: 16px;
-      background: rgba(21, 22, 25, 0.92);
-      border: 1px solid #2e3138;
+      background: rgba(13, 15, 19, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.085);
     }
 
     .tab-pill {
@@ -190,7 +198,7 @@
       left: 4px;
       width: calc((100% - 8px) / 3);
       border-radius: 12px;
-      background: #282b32;
+      background: #20232c;
       border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
       transition: transform 0.42s var(--spring);
@@ -211,8 +219,8 @@
       display: grid;
       padding: 3px;
       border-radius: 13px;
-      background: #151619;
-      border: 1px solid #2e3138;
+      background: #0d0f13;
+      border: 1px solid rgba(255, 255, 255, 0.085);
     }
 
     .seg-indicator {
@@ -333,7 +341,7 @@
 
     /* ==================== Mood & Scene Cards ==================== */
     .mood-card {
-      background: linear-gradient(155deg, rgba(35, 38, 44, 0.92) 0%, rgba(24, 26, 30, 0.96) 100%);
+      background: linear-gradient(155deg, rgba(24, 27, 34, 0.94) 0%, rgba(15, 17, 22, 0.98) 100%);
       border: 1px solid #2e3138;
       transition: border-color 0.25s ease, box-shadow 0.28s ease, transform 0.16s var(--spring);
     }
@@ -347,7 +355,7 @@
     .preset-card {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(155deg, rgba(34, 37, 43, 0.95) 0%, rgba(22, 24, 28, 0.97) 100%);
+      background: linear-gradient(155deg, rgba(24, 27, 34, 0.95) 0%, rgba(14, 16, 21, 0.98) 100%);
       border: 1px solid #2e3138;
       transition: border-color 0.28s ease, box-shadow 0.32s ease, transform 0.18s var(--spring);
     }
@@ -497,6 +505,93 @@
 
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
+
+    /* ==================== UI/UX Pro Max Accessibility, Touch & Motion Polish ==================== */
+    button, [role="button"], [role="tab"], summary, select, a {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    [role="button"]:focus-visible,
+    [role="tab"]:focus-visible,
+    summary:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* Minimum 44px iOS touch targets for primary navigation and interactive controls */
+    .main-tab-btn {
+      min-height: 44px;
+    }
+
+    .mode-btn, .snd-chip {
+      min-height: 40px;
+    }
+
+    #startPauseBtn, #ignitionBtn, #breakEndBtn, #openHugeBtn, #hugeToggleBtn, #closeHugeBtn {
+      min-height: 44px;
+    }
+
+    /* Comfortable thumb size for touch range sliders */
+    input[type="range"].glow-slider {
+      height: 8px;
+      touch-action: pan-y;
+    }
+
+    input[type="range"].glow-slider::-webkit-slider-thumb {
+      width: 22px;
+      height: 22px;
+    }
+
+    input[type="range"].glow-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Respect user reduced-motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .aura-orb,
+      .cta-shimmer::after,
+      .flow-wave-ring,
+      .dial-audio-pulse,
+      .eq-bar,
+      .svg-rain-drop,
+      .svg-steam-1,
+      .svg-steam-2,
+      .svg-flame-outer,
+      .svg-flame-inner,
+      .svg-ember-1,
+      .svg-ember-2,
+      .svg-ember-3,
+      .svg-key-glow-1,
+      .svg-key-glow-2,
+      .svg-mote-1,
+      .svg-mote-2,
+      .svg-wave-a,
+      .svg-wave-b,
+      .svg-moon-halo,
+      .breath-petals,
+      .tab-panel,
+      .unseal-item {
+        animation: none !important;
+      }
+      .tactile,
+      .tab-pill,
+      .seg-indicator,
+      .accordion-content,
+      .accordion-chevron,
+      .dial-ring-progress,
+      #toast {
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body data-theme="focus" class="selection:bg-amber/30">
@@ -517,7 +612,7 @@
     <header class="flex items-center justify-between mb-3.5">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-card border border-line flex items-center justify-center shadow-inner">
-          <svg class="w-4 h-4 text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-4 h-4 text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="8.5" stroke-opacity="0.28"></circle>
             <path d="M12 3.5A8.5 8.5 0 1 1 5.2 17.1"></path>
             <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"></circle>
@@ -526,15 +621,15 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-[16px] font-bold tracking-tight text-ink leading-none">Flow Studio</h1>
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-white/[0.05] text-muted border border-line">v4</span>
+            <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-white/[0.05] text-muted border border-line">v4</span>
           </div>
-          <p class="text-[10.5px] text-muted mt-0.5 leading-none">集中ポモドーロ</p>
+          <p class="text-[11.5px] text-muted mt-0.5 leading-none">集中ポモドーロ</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <span id="testBadge" class="hidden inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full bg-gold/15 text-gold border border-gold/35 whitespace-nowrap">
-          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <span id="testBadge" class="hidden inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-gold/15 text-gold border border-gold/35 whitespace-nowrap">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
           <span>10秒テスト</span>
@@ -546,18 +641,18 @@
     </header>
 
     <!-- Spring Sliding 3-Tab Navigation -->
-    <nav class="tab-shell mb-4" aria-label="メインナビゲーション">
+    <nav class="tab-shell mb-4" role="tablist" aria-label="メインナビゲーション">
       <div id="mainTabPill" class="tab-pill"></div>
-      <button type="button" data-tab="timerView" data-index="0" class="main-tab-btn relative z-10 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-ink transition-colors whitespace-nowrap">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" role="tab" aria-selected="true" aria-controls="timerView" data-tab="timerView" data-index="0" class="main-tab-btn relative z-10 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-ink transition-colors whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="13" r="8"></circle>
           <path d="M12 9v4l2.5 1.5"></path>
           <path d="M9.5 2.5h5"></path>
         </svg>
         <span>タイマー</span>
       </button>
-      <button type="button" data-tab="soundView" data-index="1" class="main-tab-btn relative z-10 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-muted transition-colors whitespace-nowrap">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" role="tab" aria-selected="false" aria-controls="soundView" data-tab="soundView" data-index="1" class="main-tab-btn relative z-10 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-muted transition-colors whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 12v2"></path>
           <path d="M8 8v8"></path>
           <path d="M12 5v14"></path>
@@ -566,8 +661,8 @@
         </svg>
         <span>サウンド</span>
       </button>
-      <button type="button" data-tab="statsView" data-index="2" class="main-tab-btn relative z-10 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-muted transition-colors whitespace-nowrap">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" role="tab" aria-selected="false" aria-controls="statsView" data-tab="statsView" data-index="2" class="main-tab-btn relative z-10 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-muted transition-colors whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 19h16"></path>
           <path d="M7 15v-4"></path>
           <path d="M12 15V7"></path>
@@ -584,13 +679,13 @@
       <div id="carryoverBanner" class="hidden glass-card rounded-2xl px-3.5 py-2.5 border-amber/25 flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-7 h-7 rounded-lg bg-amber/15 border border-amber/30 flex items-center justify-center shrink-0 text-amber">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14"></path>
               <path d="m13 6 6 6-6 6"></path>
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="text-[10px] font-semibold text-amber tracking-wide">前回の引き継ぎメモ</div>
+            <div class="text-[11px] font-semibold text-amber tracking-wide">前回の引き継ぎメモ</div>
             <div id="carryoverText" class="text-xs text-ink truncate mt-0.5"></div>
           </div>
         </div>
@@ -599,7 +694,7 @@
             反映
           </button>
           <button type="button" id="dismissCarryoverBtn" class="tactile p-1.5 rounded-lg text-muted hover:text-ink" aria-label="閉じる">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
               <path d="M18 6 6 18"></path>
               <path d="m6 6 12 12"></path>
             </svg>
@@ -611,7 +706,7 @@
       <div class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
         <button type="button" id="jumpToSoundBtn" class="tactile flex items-center gap-2.5 min-w-0 flex-1 text-left">
           <div id="quickBarIconWrap" class="w-8 h-8 rounded-xl bg-amber/15 border border-amber/30 flex items-center justify-center text-amber shrink-0">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 18V5l12-2v13"></path>
               <circle cx="6" cy="18" r="3"></circle>
               <circle cx="18" cy="16" r="3"></circle>
@@ -622,11 +717,11 @@
               <span id="quickMoodTitle" class="text-xs font-bold text-ink truncate">時間帯おまかせ</span>
               <span id="quickBarEq" class="hidden inline-flex items-center"></span>
             </div>
-            <div id="quickSoundMixSub" class="text-[10.5px] text-muted truncate mt-0.5">Lo-Fiエレピ ・ 窓辺の雨</div>
+            <div id="quickSoundMixSub" class="text-[11.5px] text-muted truncate mt-0.5">Lo-Fiエレピ ・ 窓辺の雨</div>
           </div>
         </button>
         <button type="button" id="quickSoundToggleBtn" class="tactile shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-base border border-line text-amber whitespace-nowrap">
-          <svg id="quickSoundIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="quickSoundIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
           </svg>
@@ -650,11 +745,11 @@
           <!-- Custom Minutes Row -->
           <div id="customConfigRow" class="hidden grid grid-cols-2 gap-2.5 mt-2.5 p-2.5 rounded-xl bg-base/80 border border-line">
             <div>
-              <label for="customWorkInput" class="block text-[10.5px] text-muted mb-1">集中時間（分）</label>
+              <label for="customWorkInput" class="block text-[11.5px] text-muted mb-1">集中時間（分）</label>
               <input type="number" id="customWorkInput" min="1" max="180" value="35" class="w-full bg-card border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold text-ink tabular-nums focus:outline-none focus:border-amber" />
             </div>
             <div>
-              <label for="customBreakInput" class="block text-[10.5px] text-muted mb-1">休憩基準（分）</label>
+              <label for="customBreakInput" class="block text-[11.5px] text-muted mb-1">休憩基準（分）</label>
               <input type="number" id="customBreakInput" min="1" max="30" value="7" class="w-full bg-card border border-line rounded-lg px-2.5 py-1.5 text-sm font-bold text-ink tabular-nums focus:outline-none focus:border-amber" />
             </div>
           </div>
@@ -669,7 +764,7 @@
             </span>
 
             <button type="button" id="vaultBadgeBtn" class="tactile inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-base border border-line text-muted whitespace-nowrap">
-              <svg class="w-3.5 h-3.5 text-amber/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-3.5 h-3.5 text-amber/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
                 <path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path>
               </svg>
@@ -683,7 +778,7 @@
             <div id="dialAudioGlow" class="hidden absolute inset-4 rounded-full bg-amber/10 blur-xl dial-audio-pulse pointer-events-none"></div>
             <div id="flowRippleRing" class="hidden absolute inset-3 rounded-full border border-gold/55 flow-wave-ring pointer-events-none"></div>
 
-            <svg class="w-full h-full -rotate-90" viewBox="0 0 240 240">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 240 240" aria-hidden="true">
               <defs>
                 <filter id="dialGlow" x="-25%" y="-25%" width="150%" height="150%">
                   <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -727,7 +822,7 @@
           <!-- 3-Min Ignition Inline Completion Modal -->
           <div id="ignitionPromptCard" class="hidden mb-3.5 p-3.5 rounded-2xl bg-base/95 border border-amber/45 space-y-2.5">
             <div class="flex items-center gap-2 text-amber">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 2c.5 4-3 6.5-3 10a5 5 0 0 0 10 0c0-2.5-1.5-4.5-2.5-6-.5 2-2 3-2 3s.5-4.5-2.5-7Z"></path>
               </svg>
               <span class="text-xs font-bold">3分点火クリア。波に乗れましたか？</span>
@@ -748,7 +843,7 @@
           <!-- FLOW Overtime Break CTA -->
           <div id="flowBreakWrap" class="hidden mb-3">
             <button type="button" id="flowTakeBreakBtn" class="tactile cta-shimmer w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-gold to-amber text-[#15120c] font-extrabold text-[13px] shadow-lg shadow-gold/20 flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 3v18"></path>
                 <path d="M5 12h14"></path>
               </svg>
@@ -759,7 +854,7 @@
           <!-- Primary Controls -->
           <div id="mainControlsRow" class="grid grid-cols-12 gap-2">
             <button type="button" id="startPauseBtn" class="tactile cta-shimmer col-span-6 py-3.5 rounded-2xl bg-amber text-[#15120c] font-extrabold text-sm shadow-lg shadow-amber/20 flex items-center justify-center gap-1.5 whitespace-nowrap">
-              <svg id="startPauseIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <svg id="startPauseIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <polygon points="7 4 20 12 7 20 7 4"></polygon>
               </svg>
               <span id="startPauseText">スタート</span>
@@ -775,7 +870,7 @@
           <!-- 3-Min Ignition Quick-Start Button -->
           <div id="ignitionActionWrap" class="mt-2.5">
             <button type="button" id="startIgnitionBtn" class="tactile w-full py-2.5 px-3 rounded-xl bg-base/75 border border-amber/30 text-amber hover:bg-amber/10 text-xs font-semibold flex items-center justify-center gap-2">
-              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 2c.5 4-3 6.5-3 10a5 5 0 0 0 10 0c0-2.5-1.5-4.5-2.5-6-.5 2-2 3-2 3s.5-4.5-2.5-7Z"></path>
               </svg>
               <span>3分点火：まずはハードルを下げて始める</span>
@@ -786,7 +881,7 @@
           <div class="mt-3.5 pt-3.5 border-t border-line/80">
             <form id="distractionForm" class="flex items-center gap-2">
               <div class="relative flex-1">
-                <svg class="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
                   <path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path>
                 </svg>
@@ -819,12 +914,12 @@
           <!-- 4-2-6 Layered Geometric SVG Breathing Orb -->
           <div id="breathOrbContainer" class="flex flex-col items-center justify-center py-2">
             <div class="relative w-48 h-48 flex items-center justify-center">
-              <svg class="absolute inset-0 w-full h-full" viewBox="0 0 200 200">
+              <svg class="absolute inset-0 w-full h-full" viewBox="0 0 200 200" aria-hidden="true">
                 <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(95,179,156,0.16)" stroke-width="1" stroke-dasharray="3 6"></circle>
                 <circle cx="100" cy="100" r="72" fill="none" stroke="rgba(95,179,156,0.12)" stroke-width="1"></circle>
               </svg>
               <div id="breathScaleNode" class="breath-scale-node relative w-36 h-36 flex items-center justify-center">
-                <svg class="absolute inset-0 w-full h-full breath-petals" viewBox="0 0 160 160">
+                <svg class="absolute inset-0 w-full h-full breath-petals" viewBox="0 0 160 160" aria-hidden="true">
                   <g fill="rgba(95,179,156,0.12)" stroke="rgba(95,179,156,0.42)" stroke-width="1">
                     <ellipse cx="80" cy="80" rx="58" ry="28" transform="rotate(0 80 80)"></ellipse>
                     <ellipse cx="80" cy="80" rx="58" ry="28" transform="rotate(45 80 80)"></ellipse>
@@ -839,7 +934,7 @@
                 </div>
               </div>
             </div>
-            <div class="text-[10.5px] text-muted tracking-wide">4秒吸う ・ 2秒止める ・ 6秒吐く</div>
+            <div class="text-[11.5px] text-muted tracking-wide">4秒吸う ・ 2秒止める ・ 6秒吐く</div>
           </div>
 
           <div class="text-center">
@@ -851,9 +946,9 @@
 
           <div class="p-3.5 rounded-2xl bg-base/85 border border-sage/25">
             <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10.5px] font-semibold text-sage">脳を休めるマイクロ行動</span>
+              <span class="text-[11.5px] font-semibold text-sage">脳を休めるマイクロ行動</span>
               <button type="button" id="nextMicroActionBtn" class="tactile inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-ink px-2 py-0.5 rounded-lg bg-card border border-line whitespace-nowrap">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
                   <polyline points="21 3 21 9 15 9"></polyline>
                 </svg>
@@ -867,13 +962,13 @@
           <div id="unsealedVaultPanel" class="hidden p-3.5 rounded-2xl bg-base/85 border border-amber/25 space-y-2">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5 text-amber">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
                   <path d="M8 11V7a4 4 0 0 1 7.6-1.6"></path>
                 </svg>
                 <span class="text-[11px] font-bold">開封された雑念メモ</span>
               </div>
-              <button type="button" id="clearDoneDistractionsBtn" class="text-[10.5px] font-semibold text-muted hover:text-ink whitespace-nowrap">
+              <button type="button" id="clearDoneDistractionsBtn" class="text-[11.5px] font-semibold text-muted hover:text-ink whitespace-nowrap">
                 完了を整理
               </button>
             </div>
@@ -892,7 +987,7 @@
 
         <!-- Fullscreen Huge Display Trigger -->
         <button type="button" id="openHugeBtn" class="tactile w-full mt-3 py-2.5 rounded-xl bg-transparent border border-dashed border-line text-muted hover:text-ink text-xs font-semibold flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="15 3 21 3 21 9"></polyline>
             <polyline points="9 21 3 21 3 15"></polyline>
             <line x1="21" y1="3" x2="14" y2="10"></line>
@@ -932,12 +1027,12 @@
       <details class="glass-card rounded-2xl px-4 py-3">
         <summary class="flex items-center justify-between cursor-pointer text-xs font-semibold text-muted select-none">
           <span class="inline-flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
             </svg>
             <span>10秒クイック体験モード</span>
           </span>
-          <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </summary>
@@ -963,7 +1058,7 @@
         <div class="flex items-center gap-2.5">
           <button type="button" id="previewBtn" class="tactile cta-shimmer flex-1 py-2.5 px-4 rounded-xl bg-amber text-[#15120c] font-extrabold text-xs flex items-center justify-center gap-2 whitespace-nowrap">
             <span id="previewIconWrap" class="inline-flex items-center">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <polygon points="7 4 20 12 7 20 7 4"></polygon>
               </svg>
             </span>
@@ -977,7 +1072,7 @@
         <div class="rounded-xl bg-base border border-line px-3 py-2 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div id="spectrumStatusTitle" class="text-[11px] font-bold text-ink truncate">待機中</div>
-            <div id="spectrumStatusSub" class="text-[10px] text-muted truncate mt-0.5">気分に合わせて自動ブレンド</div>
+            <div id="spectrumStatusSub" class="text-[11px] text-muted truncate mt-0.5">気分に合わせて自動ブレンド</div>
           </div>
           <canvas id="spectrumCanvas" width="176" height="28" class="w-[176px] h-[28px] shrink-0"></canvas>
         </div>
@@ -987,7 +1082,7 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-bold text-ink">今の気分でおまかせ設定</h2>
-          <span class="text-[10px] text-amber font-semibold whitespace-nowrap">1タップで自動配合</span>
+          <span class="text-[11px] text-amber font-semibold whitespace-nowrap">1タップで自動配合</span>
         </div>
 
         <div id="moodGrid" class="grid grid-cols-2 gap-2">
@@ -995,7 +1090,7 @@
           <button type="button" data-mood="autoTime" class="mood-card tactile col-span-2 rounded-2xl p-3 text-left flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-9 h-9 rounded-xl bg-amber/15 border border-amber/30 flex items-center justify-center text-amber shrink-0">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="4"></circle>
                   <path d="M12 2v2"></path>
                   <path d="M12 20v2"></path>
@@ -1010,9 +1105,9 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-bold text-ink whitespace-nowrap">時間帯おまかせ</span>
-                  <span id="detectedSlotBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber/15 text-amber whitespace-nowrap">深夜・静寂没入</span>
+                  <span id="detectedSlotBadge" class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-amber/15 text-amber whitespace-nowrap">深夜・静寂没入</span>
                 </div>
-                <div class="text-[10.5px] text-muted truncate mt-0.5">朝・昼・夕方・深夜に合わせて自動で最適化</div>
+                <div class="text-[11.5px] text-muted truncate mt-0.5">朝・昼・夕方・深夜に合わせて自動で最適化</div>
               </div>
             </div>
             <span class="mood-eq hidden shrink-0"></span>
@@ -1022,7 +1117,7 @@
           <button type="button" data-mood="deepDive" class="mood-card tactile rounded-2xl p-3 text-left space-y-2">
             <div class="flex items-center justify-between">
               <div class="w-7 h-7 rounded-lg bg-gold/15 border border-gold/30 flex items-center justify-center text-gold">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="9"></circle>
                   <circle cx="12" cy="12" r="4"></circle>
                   <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
@@ -1032,7 +1127,7 @@
             </div>
             <div>
               <div class="text-xs font-bold text-ink whitespace-nowrap">ガッツリ没入</div>
-              <div class="text-[10px] text-muted mt-0.5 leading-tight">深海 × 焚き火 × 16Hz</div>
+              <div class="text-[11px] text-muted mt-0.5 leading-tight">深海 × 焚き火 × 16Hz</div>
             </div>
           </button>
 
@@ -1040,7 +1135,7 @@
           <button type="button" data-mood="ignite" class="mood-card tactile rounded-2xl p-3 text-left space-y-2">
             <div class="flex items-center justify-between">
               <div class="w-7 h-7 rounded-lg bg-amber/15 border border-amber/30 flex items-center justify-center text-amber">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </svg>
               </div>
@@ -1048,7 +1143,7 @@
             </div>
             <div>
               <div class="text-xs font-bold text-ink whitespace-nowrap">乗せたい・着火</div>
-              <div class="text-[10px] text-muted mt-0.5 leading-tight">Lo-Fiビート × カフェ</div>
+              <div class="text-[11px] text-muted mt-0.5 leading-tight">Lo-Fiビート × カフェ</div>
             </div>
           </button>
 
@@ -1056,7 +1151,7 @@
           <button type="button" data-mood="gentle" class="mood-card tactile rounded-2xl p-3 text-left space-y-2">
             <div class="flex items-center justify-between">
               <div class="w-7 h-7 rounded-lg bg-sage/15 border border-sage/30 flex items-center justify-center text-sage">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
                   <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
                 </svg>
@@ -1065,7 +1160,7 @@
             </div>
             <div>
               <div class="text-xs font-bold text-ink whitespace-nowrap">疲れた・穏やか</div>
-              <div class="text-[10px] text-muted mt-0.5 leading-tight">ピアノ × 窓辺の雨</div>
+              <div class="text-[11px] text-muted mt-0.5 leading-tight">ピアノ × 窓辺の雨</div>
             </div>
           </button>
 
@@ -1073,7 +1168,7 @@
           <button type="button" data-mood="quietThink" class="mood-card tactile rounded-2xl p-3 text-left space-y-2">
             <div class="flex items-center justify-between">
               <div class="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/15 flex items-center justify-center text-ink/80">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M2 12c2-3 5-3 7 0s5 3 7 0 5-3 6 0"></path>
                   <path d="M2 17c2-3 5-3 7 0s5 3 7 0 5-3 6 0" stroke-opacity="0.5"></path>
                 </svg>
@@ -1082,14 +1177,14 @@
             </div>
             <div>
               <div class="text-xs font-bold text-ink whitespace-nowrap">静かに思考整理</div>
-              <div class="text-[10px] text-muted mt-0.5 leading-tight">夜の波音 × 10Hz</div>
+              <div class="text-[11px] text-muted mt-0.5 leading-tight">夜の波音 × 10Hz</div>
             </div>
           </button>
         </div>
 
         <!-- 現在の自動ミックス構成 サマリーピル -->
         <div class="rounded-xl bg-base/90 border border-line px-3 py-2.5 space-y-1.5">
-          <div class="text-[10px] font-semibold text-muted">現在の自動ミックス構成</div>
+          <div class="text-[11px] font-semibold text-muted">現在の自動ミックス構成</div>
           <div id="mixSummaryPills" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
@@ -1098,14 +1193,14 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-bold text-ink">シーンで選ぶ</h2>
-          <span class="text-[10px] text-muted whitespace-nowrap">情景に合わせた定番ミックス</span>
+          <span class="text-[11px] text-muted whitespace-nowrap">情景に合わせた定番ミックス</span>
         </div>
 
         <div id="sceneGrid" class="grid grid-cols-2 gap-2.5">
 
           <!-- Scene 1: 雨のカフェ -->
           <button type="button" data-scene="rainyCafe" class="preset-card tactile rounded-2xl p-3 text-left flex flex-col justify-between min-h-[122px]">
-            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 122" preserveAspectRatio="xMidYMid slice">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 122" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
                 <radialGradient id="cafeGlow" cx="76%" cy="34%" r="55%">
                   <stop offset="0%" stop-color="#d89e64" stop-opacity="0.22" />
@@ -1130,18 +1225,18 @@
               </g>
             </svg>
             <div class="relative z-10 flex items-center justify-between">
-              <span class="text-[9.5px] font-semibold tracking-wider uppercase text-amber/80">Cafe</span>
+              <span class="text-[11px] font-semibold tracking-wider uppercase text-amber/80">Cafe</span>
               <span class="scene-eq hidden"></span>
             </div>
             <div class="relative z-10 mt-auto pt-8">
               <div class="text-[13px] font-bold text-ink leading-snug whitespace-nowrap">雨のカフェ</div>
-              <div class="text-[10px] text-muted mt-0.5 leading-tight">エレピ × 窓辺の雨</div>
+              <div class="text-[11px] text-muted mt-0.5 leading-tight">エレピ × 窓辺の雨</div>
             </div>
           </button>
 
           <!-- Scene 2: 深夜の没入 -->
           <button type="button" data-scene="midnightFlow" class="preset-card tactile rounded-2xl p-3 text-left flex flex-col justify-between min-h-[122px]">
-            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 122" preserveAspectRatio="xMidYMid slice">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 122" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
                 <radialGradient id="fireGlow" cx="76%" cy="56%" r="54%">
                   <stop offset="0%" stop-color="#f0c06c" stop-opacity="0.26" />
@@ -1160,18 +1255,18 @@
               </g>
             </svg>
             <div class="relative z-10 flex items-center justify-between">
-              <span class="text-[9.5px] font-semibold tracking-wider uppercase text-gold/85">Deep</span>
+              <span class="text-[11px] font-semibold tracking-wider uppercase text-gold/85">Deep</span>
               <span class="scene-eq hidden"></span>
             </div>
             <div class="relative z-10 mt-auto pt-8">
               <div class="text-[13px] font-bold text-ink leading-snug whitespace-nowrap">深夜の没入</div>
-              <div class="text-[10px] text-muted mt-0.5 leading-tight">深海 × 焚き火 × 16Hz</div>
+              <div class="text-[11px] text-muted mt-0.5 leading-tight">深海 × 焚き火 × 16Hz</div>
             </div>
           </button>
 
           <!-- Scene 3: 静かな書斎 -->
           <button type="button" data-scene="quietStudy" class="preset-card tactile rounded-2xl p-3 text-left flex flex-col justify-between min-h-[122px]">
-            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 122" preserveAspectRatio="xMidYMid slice">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 122" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
                 <linearGradient id="lampCone" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stop-color="#f0c06c" stop-opacity="0.28" />
@@ -1195,18 +1290,18 @@
               </g>
             </svg>
             <div class="relative z-10 flex items-center justify-between">
-              <span class="text-[9.5px] font-semibold tracking-wider uppercase text-amber/80">Study</span>
+              <span class="text-[11px] font-semibold tracking-wider uppercase text-amber/80">Study</span>
               <span class="scene-eq hidden"></span>
             </div>
             <div class="relative z-10 mt-auto pt-8">
               <div class="text-[13px] font-bold text-ink leading-snug whitespace-nowrap">静かな書斎</div>
-              <div class="text-[10px] text-muted mt-0.5 leading-tight">ミニマルピアノのみ</div>
+              <div class="text-[11px] text-muted mt-0.5 leading-tight">ミニマルピアノのみ</div>
             </div>
           </button>
 
           <!-- Scene 4: 波とリラックス -->
           <button type="button" data-scene="waveRelax" class="preset-card tactile rounded-2xl p-3 text-left flex flex-col justify-between min-h-[122px]">
-            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 122" preserveAspectRatio="xMidYMid slice">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 180 122" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
                 <radialGradient id="waveGlow" cx="72%" cy="24%" r="54%">
                   <stop offset="0%" stop-color="#5fb39c" stop-opacity="0.22" />
@@ -1221,12 +1316,12 @@
               <path class="svg-wave-a" d="M-10 86 Q 30 78 70 86 T 150 86 T 220 86" fill="none" stroke="rgba(95,179,156,0.28)" stroke-width="1.2" stroke-linecap="round"></path>
             </svg>
             <div class="relative z-10 flex items-center justify-between">
-              <span class="text-[9.5px] font-semibold tracking-wider uppercase text-sage/90">Calm</span>
+              <span class="text-[11px] font-semibold tracking-wider uppercase text-sage/90">Calm</span>
               <span class="scene-eq hidden"></span>
             </div>
             <div class="relative z-10 mt-auto pt-8">
               <div class="text-[13px] font-bold text-ink leading-snug whitespace-nowrap">波とリラックス</div>
-              <div class="text-[10px] text-muted mt-0.5 leading-tight">夜の波音 × 10Hz</div>
+              <div class="text-[11px] text-muted mt-0.5 leading-tight">夜の波音 × 10Hz</div>
             </div>
           </button>
 
@@ -1237,7 +1332,7 @@
       <div class="glass-card rounded-2xl overflow-hidden">
         <button type="button" id="fineTuneAccordionBtn" class="w-full px-4 py-3.5 flex items-center justify-between text-left active:bg-white/[0.02] transition-colors" aria-expanded="false">
           <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4 text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="4" y1="21" x2="4" y2="14"></line>
               <line x1="4" y1="10" x2="4" y2="3"></line>
               <line x1="12" y1="21" x2="12" y2="12"></line>
@@ -1251,10 +1346,10 @@
             <span class="text-xs font-bold text-ink whitespace-nowrap">音を細かく調整する</span>
           </div>
           <div class="flex items-center gap-2">
-            <span id="mixStatusBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30 whitespace-nowrap">
+            <span id="mixStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30 whitespace-nowrap">
               おまかせ適用中
             </span>
-            <svg id="fineTuneChevron" class="accordion-chevron w-4 h-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg id="fineTuneChevron" class="accordion-chevron w-4 h-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </div>
@@ -1342,19 +1437,19 @@
       <!-- Summary Metric Cards -->
       <div class="grid grid-cols-3 gap-2">
         <div class="glass-card rounded-2xl p-3">
-          <div class="text-[10.5px] text-muted">今日の集中</div>
+          <div class="text-[11.5px] text-muted">今日の集中</div>
           <div id="statTodayMin" class="text-xl font-extrabold text-amber tabular-nums mt-1">0分</div>
-          <div id="statTodaySets" class="text-[10px] text-muted mt-0.5 tabular-nums">0セット</div>
+          <div id="statTodaySets" class="text-[11px] text-muted mt-0.5 tabular-nums">0セット</div>
         </div>
         <div class="glass-card rounded-2xl p-3">
-          <div class="text-[10.5px] text-muted">FLOW延長</div>
+          <div class="text-[11.5px] text-muted">FLOW延長</div>
           <div id="statFlowMin" class="text-xl font-extrabold text-gold tabular-nums mt-1">+0分</div>
-          <div class="text-[10px] text-muted mt-0.5">今日の延長</div>
+          <div class="text-[11px] text-muted mt-0.5">今日の延長</div>
         </div>
         <div class="glass-card rounded-2xl p-3">
-          <div class="text-[10.5px] text-muted">累計時間</div>
+          <div class="text-[11.5px] text-muted">累計時間</div>
           <div id="statTotalTime" class="text-xl font-extrabold text-ink tabular-nums mt-1">0分</div>
-          <div id="statTotalSets" class="text-[10px] text-muted mt-0.5 tabular-nums">全0回</div>
+          <div id="statTotalSets" class="text-[11px] text-muted mt-0.5 tabular-nums">全0回</div>
         </div>
       </div>
 
@@ -1362,7 +1457,7 @@
       <div class="glass-card rounded-2xl p-4 border-amber/25 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5 text-amber">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
               <line x1="8" y1="13" x2="16" y2="13"></line>
@@ -1370,7 +1465,7 @@
             </svg>
             <h2 class="text-xs font-bold">明日の一手・Markdown日報</h2>
           </div>
-          <span id="reportDateText" class="text-[10.5px] text-muted tabular-nums"></span>
+          <span id="reportDateText" class="text-[11.5px] text-muted tabular-nums"></span>
         </div>
 
         <textarea
@@ -1381,7 +1476,7 @@
         ></textarea>
 
         <button type="button" id="copyMarkdownBtn" class="tactile cta-shimmer w-full py-3 rounded-xl bg-amber text-[#15120c] font-extrabold text-xs shadow-md shadow-amber/15 flex items-center justify-center gap-2 whitespace-nowrap">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="9" width="13" height="13" rx="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
@@ -1394,8 +1489,8 @@
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-semibold text-muted">カテゴリ別 集中時間</h2>
           <div class="flex gap-1 bg-base p-0.5 rounded-lg border border-line">
-            <button type="button" id="scopeTodayBtn" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-md bg-surface text-ink whitespace-nowrap">今日</button>
-            <button type="button" id="scopeAllBtn" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-md text-muted whitespace-nowrap">累計</button>
+            <button type="button" id="scopeTodayBtn" class="text-[11.5px] font-bold px-2.5 py-0.5 rounded-md bg-surface text-ink whitespace-nowrap">今日</button>
+            <button type="button" id="scopeAllBtn" class="text-[11.5px] font-bold px-2.5 py-0.5 rounded-md text-muted whitespace-nowrap">累計</button>
           </div>
         </div>
         <div id="categoryBarsWrap" class="space-y-2.5"></div>
@@ -1414,10 +1509,10 @@
       <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
         <div>
           <div class="text-xs font-semibold text-ink">バックアップ出力</div>
-          <div class="text-[10.5px] text-muted mt-0.5">設定と履歴をJSON形式で保存</div>
+          <div class="text-[11.5px] text-muted mt-0.5">設定と履歴をJSON形式で保存</div>
         </div>
         <button type="button" id="exportJsonBtn" class="tactile inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-line text-xs font-semibold text-ink whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-3.5 h-3.5 text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -1429,12 +1524,12 @@
   </div>
 
   <!-- ==================== FULLSCREEN HUGE DISPLAY OVERLAY ==================== -->
-  <div id="focusOverlay" class="hidden fixed inset-0 z-50 bg-[#0d0e11]/98 backdrop-blur-xl flex flex-col justify-between items-center px-6 text-center">
+  <div id="focusOverlay" role="dialog" aria-modal="true" aria-label="全画面タイマー" class="hidden fixed inset-0 z-50 bg-[#07080b]/98 backdrop-blur-xl flex flex-col justify-between items-center px-6 text-center">
     <div class="flex flex-col items-center gap-1">
       <div id="hugePhaseBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1 rounded-full bg-amber/15 text-amber border border-amber/35">
         フロー集中
       </div>
-      <div id="hugeWakeStatus" class="text-[10.5px] text-muted/80">画面スリープ防止: 確認中</div>
+      <div id="hugeWakeStatus" class="text-[11.5px] text-muted/80">画面スリープ防止: 確認中</div>
     </div>
 
     <div class="my-auto w-full max-w-lg flex flex-col items-center">
@@ -1466,7 +1561,7 @@
       <!-- Break Center -->
       <div id="hugeBreakCenter" class="hidden flex flex-col items-center gap-3">
         <div id="hugeBreathScale" class="breath-scale-node relative w-40 h-40 flex items-center justify-center">
-          <svg class="absolute inset-0 w-full h-full breath-petals" viewBox="0 0 160 160">
+          <svg class="absolute inset-0 w-full h-full breath-petals" viewBox="0 0 160 160" aria-hidden="true">
             <g fill="rgba(95,179,156,0.14)" stroke="rgba(95,179,156,0.45)" stroke-width="1.1">
               <ellipse cx="80" cy="80" rx="60" ry="30" transform="rotate(0 80 80)"></ellipse>
               <ellipse cx="80" cy="80" rx="60" ry="30" transform="rotate(60 80 80)"></ellipse>
@@ -1498,7 +1593,7 @@
   </div>
 
   <!-- Spring Toast Notification -->
-  <div id="toast" class="fixed bottom-6 left-1/2 z-[90] px-4 py-2.5 rounded-2xl bg-[#26292f]/95 backdrop-blur-md border border-amber/40 text-xs font-semibold text-ink shadow-2xl pointer-events-none flex items-center gap-2 max-w-[90vw]">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 z-[90] px-4 py-2.5 rounded-2xl bg-[#26292f]/95 backdrop-blur-md border border-amber/40 text-xs font-semibold text-ink shadow-2xl pointer-events-none flex items-center gap-2 max-w-[90vw]">
     <span class="w-1.5 h-1.5 rounded-full bg-amber shrink-0"></span>
     <span id="toastText"></span>
   </div>
@@ -1518,8 +1613,8 @@
           const ctx = c.getContext('2d');
 
           const bg = ctx.createLinearGradient(0, 0, 180, 180);
-          bg.addColorStop(0, '#1f2125');
-          bg.addColorStop(1, '#121316');
+          bg.addColorStop(0, '#16181f');
+          bg.addColorStop(1, '#0a0b0e');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, 180, 180);
 
@@ -1547,7 +1642,22 @@
           ctx.arc(90, 90, 10, 0, Math.PI * 2);
           ctx.fill();
 
-          document.getElementById('appleIcon').href = c.toDataURL('image/png');
+          const iconDataUrl = c.toDataURL('image/png');
+          document.getElementById('appleIcon').href = iconDataUrl;
+          const manifestEl = document.getElementById('pwaManifest');
+          if (manifestEl && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+            const manifestObj = {
+              name: 'Flow Studio - 集中ポモドーロ',
+              short_name: 'Flow Studio',
+              start_url: '.',
+              display: 'standalone',
+              background_color: '#0a0b0e',
+              theme_color: '#0a0b0e',
+              icons: [{ src: iconDataUrl, sizes: '180x180', type: 'image/png' }]
+            };
+            const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            manifestEl.href = URL.createObjectURL(blob);
+          }
         } catch (_) {}
       })();
 
@@ -2753,8 +2863,10 @@
         const idx = Number(btn.dataset.index);
         el.mainTabPill.style.transform = `translateX(${idx * 100}%)`;
         document.querySelectorAll('.main-tab-btn').forEach(b => {
-          b.classList.toggle('text-ink', b === btn);
-          b.classList.toggle('text-muted', b !== btn);
+          const active = b === btn;
+          b.classList.toggle('text-ink', active);
+          b.classList.toggle('text-muted', !active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
         });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById(tabId).classList.remove('hidden');
@@ -3412,15 +3524,15 @@
         const beatText = s.beatMode === '0' || s.beatVol === 0 ? 'ビート: なし' : `ビート: ${BEAT_LABELS[String(s.beatMode)]}`;
 
         el.mixSummaryPills.innerHTML = [bgmText, ambText, beatText].map(txt =>
-          `<span class="text-[10.5px] font-medium px-2 py-0.5 rounded-lg bg-card border border-line text-ink/90 whitespace-nowrap">${txt}</span>`
+          `<span class="text-[11.5px] font-medium px-2 py-0.5 rounded-lg bg-card border border-line text-ink/90 whitespace-nowrap">${txt}</span>`
         ).join('');
 
         // Accordion badge ("おまかせ適用中" vs "カスタム中")
         const isCustom = s.selectionKind === 'custom';
         el.mixStatusBadge.textContent = isCustom ? 'カスタム中' : 'おまかせ適用中';
         el.mixStatusBadge.className = isCustom
-          ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface text-ink border border-line whitespace-nowrap'
-          : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30 whitespace-nowrap';
+          ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface text-ink border border-line whitespace-nowrap'
+          : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber/15 text-amber border border-amber/30 whitespace-nowrap';
 
         // Timer Tab Quick Mood/Sound Status Bar
         let activeName = 'カスタム調整';
@@ -3543,12 +3655,12 @@
           const row = document.createElement('div');
           row.className = 'py-2.5 flex items-center justify-between gap-2';
           const flowChip = item.flowBonus > 0
-            ? `<span class="ml-1.5 text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-gold/15 text-gold border border-gold/30">+${item.flowBonus}m FLOW</span>`
+            ? `<span class="ml-1.5 text-[11px] font-bold px-1.5 py-0.5 rounded bg-gold/15 text-gold border border-gold/30">+${item.flowBonus}m FLOW</span>`
             : '';
           row.innerHTML = `
             <div class="min-w-0 flex-1">
               <div class="text-xs font-semibold text-ink truncate">${escapeHtml(item.task)}</div>
-              <div class="text-[10.5px] text-muted mt-0.5">${item.dateStr} ${item.timestamp} ・ ${escapeHtml(item.category)}${flowChip}</div>
+              <div class="text-[11.5px] text-muted mt-0.5">${item.dateStr} ${item.timestamp} ・ ${escapeHtml(item.category)}${flowChip}</div>
             </div>
             <div class="text-xs font-bold text-amber tabular-nums shrink-0">${item.minutes}分</div>
             <button type="button" class="del-log text-muted hover:text-crimson p-1" aria-label="記録を削除">
@@ -3657,7 +3769,39 @@
         if (!btn) return;
         store.settings.mode = btn.dataset.mode;
         saveStore();
-        syncModeUI();
+  
+      // Keyboard shortcuts (Escape closes fullscreen, Space toggles timer, 1/2/3 switches tabs, F toggles fullscreen)
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+        if (e.key === 'Escape') {
+          if (el.focusOverlay && !el.focusOverlay.classList.contains('hidden')) {
+            el.focusOverlay.classList.add('hidden');
+            e.preventDefault();
+          }
+          return;
+        }
+        if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === ' ' && el.startPauseBtn) {
+          e.preventDefault();
+          el.startPauseBtn.click();
+        } else if (e.key === '1') {
+          switchTab('timerView');
+        } else if (e.key === '2') {
+          switchTab('soundView');
+        } else if (e.key === '3') {
+          switchTab('statsView');
+        } else if ((e.key === 'f' || e.key === 'F') && el.focusOverlay) {
+          e.preventDefault();
+          if (el.focusOverlay.classList.contains('hidden')) {
+            if (el.openHugeBtn) el.openHugeBtn.click();
+          } else {
+            el.focusOverlay.classList.add('hidden');
+          }
+        }
+      });
+
+      syncModeUI();
         resetToIdle();
       });
 
@@ -3950,15 +4094,15 @@
 
       el.scopeTodayBtn.onclick = () => {
         chartScope = 'today';
-        el.scopeTodayBtn.className = 'text-[10.5px] font-bold px-2.5 py-0.5 rounded-md bg-surface text-ink whitespace-nowrap';
-        el.scopeAllBtn.className = 'text-[10.5px] font-bold px-2.5 py-0.5 rounded-md text-muted whitespace-nowrap';
+        el.scopeTodayBtn.className = 'text-[11.5px] font-bold px-2.5 py-0.5 rounded-md bg-surface text-ink whitespace-nowrap';
+        el.scopeAllBtn.className = 'text-[11.5px] font-bold px-2.5 py-0.5 rounded-md text-muted whitespace-nowrap';
         renderStats();
       };
 
       el.scopeAllBtn.onclick = () => {
         chartScope = 'all';
-        el.scopeAllBtn.className = 'text-[10.5px] font-bold px-2.5 py-0.5 rounded-md bg-surface text-ink whitespace-nowrap';
-        el.scopeTodayBtn.className = 'text-[10.5px] font-bold px-2.5 py-0.5 rounded-md text-muted whitespace-nowrap';
+        el.scopeAllBtn.className = 'text-[11.5px] font-bold px-2.5 py-0.5 rounded-md bg-surface text-ink whitespace-nowrap';
+        el.scopeTodayBtn.className = 'text-[11.5px] font-bold px-2.5 py-0.5 rounded-md text-muted whitespace-nowrap';
         renderStats();
       };
 
